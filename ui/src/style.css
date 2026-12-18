@@ -584,3 +584,22 @@ nav b { background: var(--brand); color: #fff; border-radius: 999px; font-size: 
   .voucher { border: 0; padding: 0; box-shadow: none; }
   .v-dates > div, .co-totals, .v-request, .policy { background: #f3f4f1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Hotel-provided photos: hero cover, room card cover and the photo gallery. */
+.p-hero-photo { object-fit: cover; }
+.room-art.has-photo { display: block; }
+.room-photo { display: block; width: 100%; height: 100%; border: 0; padding: 0; background: #0f1a16; cursor: zoom-in; }
+.room-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s ease; }
+.room-photo:hover img { transform: scale(1.03); }
+.room-art.has-photo .tour-badge { border: 0; cursor: pointer; }
+.photo-count { position: absolute; right: 12px; top: 12px; background: #0f1a16cc; color: #fff; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; }
+.gallery-dialog { grid-template-rows: auto 1fr auto; }
+.gallery-stage { position: relative; min-height: 0; overflow: hidden; background: #000; }
+.gallery-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.gallery-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffffffd9; color: var(--ink); font-size: 26px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+.gallery-nav.prev { left: 16px; }
+.gallery-nav.next { right: 16px; }
+.gallery-thumbs { background: #111916; display: flex; gap: 8px; padding: 12px 20px 16px; overflow-x: auto; }
+.gallery-thumbs button { flex: 0 0 auto; width: 84px; height: 60px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; opacity: .6; cursor: pointer; }
+.gallery-thumbs button.on { border-color: var(--accent); opacity: 1; }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
