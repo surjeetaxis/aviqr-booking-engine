@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api, money, titleCase } from './api.js';
+import { api, money, titleCase, placeLine } from './api.js';
 import Scene, { stayTheme, themeFor } from './Scene.jsx';
 import StayMap, { hasPoint } from './StayMap.jsx';
 import RoomPicker from './RoomPicker.jsx';
@@ -73,7 +73,7 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
           {!tenant && <button className="crumb" onClick={() => navigate('/')}>← All stays</button>}
           <span className="eyebrow light">{tenant && design?.heroTitle ? [property.name, property.city].filter(Boolean).join(' · ') : property.city || 'AVIQR COLLECTION'}</span>
           <h1>{design?.heroTitle && tenant ? design.heroTitle : property.name}</h1>
-          <p>{design?.tagline && tenant ? design.tagline : [property.address, property.city].filter(Boolean).join(', ')}</p>
+          <p>{design?.tagline && tenant ? design.tagline : placeLine(property.address, property.city)}</p>
           <div className="p-hero-actions">
             <button className={`fav-pill ${saved ? 'on' : ''}`} onClick={() => onFavorite(property)}>{saved ? '♥ Saved' : '♡ Save'}</button>
             <a className="fav-pill" href="#rooms">See rooms ↓</a>
@@ -156,7 +156,7 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
         {hasPoint(property) && (
           <section className="p-section" id="location">
             <h2>Location</h2>
-            <p className="muted">{[property.address, property.city].filter(Boolean).join(', ')}</p>
+            <p className="muted">{placeLine(property.address, property.city)}</p>
             <StayMap stays={[property]} zoom={14} className="p-map" />
             <a className="text-link" target="_blank" rel="noreferrer"
               href={`https://www.google.com/maps/search/?api=1&query=${property.latitude},${property.longitude}`}>Open in Google Maps ↗</a>
