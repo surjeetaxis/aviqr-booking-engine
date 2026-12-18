@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api, money, titleCase } from './api.js';
 import Scene, { stayTheme, themeFor } from './Scene.jsx';
 import StayMap, { hasPoint } from './StayMap.jsx';
@@ -7,6 +7,7 @@ import RoomTour, { hasMedia, tourLabel, withTypeMedia } from './RoomTour.jsx';
 import { Stepper, StaySummary } from './Flow.jsx';
 import { guestsPerRoom } from './pricing.js';
 import ChatWidget from './ChatWidget.jsx';
+import PhotoGallery, { coverPhoto } from './PhotoGallery.jsx';
 
 export default function Property({ id, stay, setStay, favorites, onFavorite, navigate, tenant = false, design, cartItems, onAdd, onRemove, onContinue }) {
   const [property, setProperty] = useState(null);
@@ -18,6 +19,9 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
   const [roomsFailed, setRoomsFailed] = useState(0);
   const [tour, setTour] = useState(null);
   const [filter, setFilter] = useState('');
+  const [gallery, setGallery] = useState(null);
+  const [heroFailed, setHeroFailed] = useState(false);
+  const closeGallery = useCallback(() => setGallery(null), []);
 
   useEffect(() => {
     let live = true;
@@ -51,6 +55,7 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
   const cartTotal = cartItems.reduce((s, i) => s + Number(i.quote?.totalBeforeTax || 0), 0);
   const roomList = Array.isArray(roomTypes) ? roomTypes : [];
   const shown = roomList.filter((rt) => !filter || rt.roomTypeId === filter);
+  const hero = heroFailed ? null : coverPhoto(roomList);
 
   const add = (item) => {
     const next = roomsWanted === 1 ? [item] : [...cartItems, item];
@@ -61,7 +66,8 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
   return (
     <div className="property-page">
       <section className={`p-hero ${tenant && design?.heroTitle ? 'designed' : ''}`}>
-        <Scene seed={property.id} theme={stayTheme(property)} className="p-hero-art" label={`${property.city} illustration`} />
+        {hero ? <img className="p-hero-art p-hero-photo" src={hero} alt={property.name} referrerPolicy="no-referrer" onError={() => setHeroFailed(true)} />
+          : <Scene seed={property.id} theme={stayTheme(property)} className="p-hero-art" label={`${property.city} illustration`} />}
         <div className="p-hero-shade" />
         <div className="p-hero-body">
           {!tenant && <button className="crumb" onClick={() => navigate('/')}>← All stays</button>}
@@ -133,7 +139,7 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
             shown.map((rt) => (
               <RoomTypeCard key={rt.roomTypeId} hotel={property} roomType={rt} defaultPolicy={policies?.cancellationPolicy} stay={stay} perRoom={perRoom}
                 takenIds={cartItems.map((i) => i.room.roomId)} full={full && roomsWanted > 1} single={roomsWanted === 1}
-                onTour={(room) => setTour({ room, roomType: rt })} onAdd={add} />
+                onTour={(room) => setTour({ room, roomType: rt })} onPhotos={(start) => setGallery({ title: rt.name, photos: rt.photos, start })} onAdd={add} />
             ))
           )}
         </section>
@@ -178,6 +184,7 @@ export default function Property({ id, stay, setStay, favorites, onFavorite, nav
 
       <ChatWidget hotelId={property.id} hotelName={property.name} />
       {tour && <RoomTour room={tour.room} roomType={tour.roomType} property={property} onClose={() => setTour(null)} />}
+      {gallery && <PhotoGallery title={gallery.title} photos={gallery.photos} start={gallery.start} onClose={closeGallery} />}
     </div>
   );
 }
@@ -193,7 +200,9 @@ export function Lines({ text }) {
   return text.split(/\n+/).map((l) => l.trim()).filter(Boolean).map((l, i) => <p key={i}>{l}</p>);
 }
 
-function RoomTypeCard({ hotel, roomType, defaultPolicy, stay, perRoom, takenIds, full, single, onTour, onAdd }) {
+function RoomTypeCard({ hotel, roomType, defaultPolicy, stay, perRoom, takenIds, full, single, onTour, onPhotos, onAdd }) {
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photos = photoFailed ? [] : (roomType.photos || []).filter(Boolean);
   const [quotes, setQuotes] = useState({});
   const [rooms, setRooms] = useState(null);
   const [mapError, setMapError] = useState(false);
@@ -243,10 +252,20 @@ function RoomTypeCard({ hotel, roomType, defaultPolicy, stay, perRoom, takenIds,
   return (
     <article className={`room-card ${open ? 'open' : ''}`}>
       <div className="room-top">
-        <button className="room-art" onClick={() => onTour(preview)} aria-label={`${tourLabel(preview)} of the ${roomType.name}`}>
-          <Scene seed={roomType.roomTypeId} theme={themeFor(`${roomType.description} ${hotel.city}`)} />
-          <span className={`tour-badge ${hasMedia(preview) ? 'real' : ''}`}>◉ {tourLabel(preview)}</span>
-        </button>
+        {photos.length ? (
+          <div className="room-art has-photo">
+            <button className="room-photo" onClick={() => onPhotos(0)} aria-label={`See ${photos.length} photo${photos.length > 1 ? 's' : ''} of the ${roomType.name}`}>
+              <img src={photos[0]} alt={roomType.name} loading="lazy" referrerPolicy="no-referrer" onError={() => setPhotoFailed(true)} />
+              <span className="photo-count">📷 {photos.length}</span>
+            </button>
+            <button className={`tour-badge ${hasMedia(preview) ? 'real' : ''}`} onClick={() => onTour(preview)}>◉ {tourLabel(preview)}</button>
+          </div>
+        ) : (
+          <button className="room-art" onClick={() => onTour(preview)} aria-label={`${tourLabel(preview)} of the ${roomType.name}`}>
+            <Scene seed={roomType.roomTypeId} theme={themeFor(`${roomType.description} ${hotel.city}`)} />
+            <span className={`tour-badge ${hasMedia(preview) ? 'real' : ''}`}>◉ {tourLabel(preview)}</span>
+          </button>
+        )}
         <div className="room-info">
           <h3>{roomType.name}</h3>
           <p>{roomType.description || 'A comfortable room for your stay.'}</p>
