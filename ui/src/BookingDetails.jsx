@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { api, moneyExact as money, nights } from './api.js';
+import { api, moneyExact as money, nights, placeLine } from './api.js';
 import { logoFor } from './brand.js';
 
 const longDate = (d) => new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -56,7 +56,7 @@ export default function BookingDetails({ bookingId, config, navigate }) {
         <header className="v-head">
           <div className="v-brand">
             <img src={logoFor(config)} alt="" />
-            <div><b>{hotel.name || 'Your stay'}</b><span>{[hotel.address, hotel.city].filter(Boolean).join(', ')}</span></div>
+            <div><b>{hotel.name || 'Your stay'}</b><span>{placeLine(hotel.address, hotel.city)}</span></div>
           </div>
           <div className="v-status"><span>BOOKING CONFIRMATION</span><b className={confirmed ? 'ok' : 'warn'}>{confirmed ? 'Confirmed' : 'Not confirmed'}</b></div>
         </header>

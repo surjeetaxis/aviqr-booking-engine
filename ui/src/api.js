@@ -121,3 +121,11 @@ export const prettyDate = (d) =>
 
 export const titleCase = (s = '') =>
   s.toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** "Address, City" for display, without repeating the city when the address already names it. */
+export function placeLine(address, city) {
+  const a = (address || '').trim(), c = (city || '').trim();
+  if (!c) return a;
+  const named = new RegExp(`(^|[^\\p{L}])${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\p{L}]|$)`, 'iu').test(a);
+  return [a, named ? '' : c].filter(Boolean).join(', ');
+}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { api, moneyExact as money, nights, titleCase } from './api.js';
+import { api, moneyExact as money, nights, titleCase, placeLine } from './api.js';
 import { logoFor } from './brand.js';
 
 const STATUS = { BOOKED: 'Confirmed', CHECKED_IN: 'Checked in', CHECKED_OUT: 'Checked out', CANCELLED: 'Cancelled', NO_SHOW: 'No-show' };
@@ -70,7 +70,7 @@ export default function Voucher({ hotelId, reservationId, token, config, navigat
             <img src={logoFor(config)} alt="" />
             <div>
               <b>{hotel.name || 'Your stay'}</b>
-              <span>{[hotel.address, hotel.city].filter(Boolean).join(', ')}</span>
+              <span>{placeLine(hotel.address, hotel.city)}</span>
             </div>
           </div>
           <div className="v-status"><span>BOOKING VOUCHER</span><b className={cancelled ? 'warn' : 'ok'}>{STATUS[voucher.status] || titleCase(voucher.status)}</b></div>
