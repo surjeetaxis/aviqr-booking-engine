@@ -1,0 +1,12 @@
+# Run behind an existing TLS proxy: add to .env
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.behind-proxy.yml
+#   CADDYFILE=deploy/Caddyfile.behind-proxy
+# The proxy forwards the booking domains to http://127.0.0.1:8090 and keeps the Host header.
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:8090:80"
+    volumes: !override
+      - ./deploy/Caddyfile.behind-proxy:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config

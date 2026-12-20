@@ -53,9 +53,9 @@ docker compose up -d --no-deps postgres
 rollout booking-ui
 rollout booking-api
 docker compose up -d --no-deps --no-recreate caddy
-# Caddy bind-mounts deploy/Caddyfile, and a deploy replaces that file, so a running
+# Caddy bind-mounts deploy/Caddyfile (or $CADDYFILE behind another proxy), and a deploy replaces that file, so a running
 # Caddy keeps the old copy. Recreate it whenever the Caddyfile changed.
-caddy_sum=$(sha256sum deploy/Caddyfile | cut -d' ' -f1)
+caddy_sum=$(sha256sum "${CADDYFILE:-deploy/Caddyfile}" | cut -d' ' -f1)
 if [[ "$(cat .caddyfile.sha256 2>/dev/null)" != "$caddy_sum" ]]; then
   docker compose up -d --force-recreate --no-deps caddy
   echo "$caddy_sum" > .caddyfile.sha256

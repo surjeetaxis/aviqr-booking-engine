@@ -53,6 +53,22 @@ The API acts as a same-origin proxy so the browser does not need direct AviQR se
 # aviqr-booking-engine
 # aviqr-booking-engine
 
+## Production host (Hetzner, since 2026-12-21)
+
+bm.aviqr.com and leela.aviqr.com run on the AviQR Hetzner server beside the AviQR API, in `/opt/aviqr-booking-engine`
+(user `deploy`). That host's nginx owns ports 80/443 and terminates TLS (Let's Encrypt via certbot), so the stack runs
+behind it: its `.env` adds
+
+```sh
+COMPOSE_FILE=docker-compose.yml:docker-compose.behind-proxy.yml
+CADDYFILE=deploy/Caddyfile.behind-proxy
+```
+
+and Caddy listens only on `127.0.0.1:8090` (plain HTTP), still load-balancing the UI so deploys stay seamless. A new
+booking domain needs a server block in nginx's `sites-available/booking` and a certbot certificate. The `GCP_VM_*`
+repository secrets now point at this host; their names are kept so the workflow needs no change. The old GCE VM only
+forwards to Hetzner until it is shut down.
+
 ## GitHub Actions deployment to GCP
 
 `.github/workflows/deploy.yml` builds the Java API and React storefront on pull requests and pushes. A push to `master` also packages the project and deploys it over SSH to the GCE VM. A manual run can deploy from any selected branch. The workflow does not run automated tests.
