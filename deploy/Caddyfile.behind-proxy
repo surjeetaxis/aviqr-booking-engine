@@ -1,0 +1,13 @@
+# Used when another web server (nginx on the AviQR Hetzner host) terminates TLS and forwards
+# plain HTTP to 127.0.0.1:8090. Caddy stays in the stack so the UI swap in deploy.sh is seamless.
+{
+  auto_https off
+}
+
+:80 {
+  encode zstd gzip
+  reverse_proxy booking-ui:80 {
+    # Retry while deploy.sh swaps the UI container.
+    lb_try_duration 10s
+  }
+}
