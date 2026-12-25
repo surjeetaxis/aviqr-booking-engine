@@ -2,6 +2,13 @@
 # plain HTTP to 127.0.0.1:8090. Caddy stays in the stack so the UI swap in deploy.sh is seamless.
 {
   auto_https off
+  # Only the host's nginx reaches Caddy here. Trust it for the visitor's address: in strict mode
+  # Caddy takes the rightmost address nginx did not add itself, so a visitor can't fake theirs by
+  # sending their own X-Forwarded-For. Without this, every request appears to come from nginx.
+  servers {
+    trusted_proxies static private_ranges
+    trusted_proxies_strict
+  }
 }
 
 :80 {
@@ -9,5 +16,7 @@
   reverse_proxy booking-ui:80 {
     # Retry while deploy.sh swaps the UI container.
     lb_try_duration 10s
+    # Pass on just the visitor's address; the UI's nginx appends its own hop.
+    header_up X-Forwarded-For {client_ip}
   }
 }

@@ -14,6 +14,18 @@ PostgreSQL stores booking references/idempotency state, anonymous favorites, per
 
 Not implemented: online payment, guest email confirmation, multi-room checkout, accounts, booking changes/cancellation and reviews.
 
+## Property leads
+
+Hotel and homestay owners ask for a free booking page at `/start` (also `/list-your-property`) on the public site; the page is not shown on a hotel's own storefront. The form posts to `POST /api/v1/ota/property-leads`, which stores the request in `ota_property_leads` and returns `201` with no body. It accepts at most 5 requests an hour per visitor IP (in memory, so a restart or a second API container resets the count) and rejects the hidden honeypot field. There is no endpoint to read leads; read them in the database:
+
+```sh
+docker compose exec postgres psql -U aviqr_booking aviqr_booking_engine -c "
+  SELECT created_at, property_name, owner_name, phone, email, city, rooms, listing_url, source, referral_code, utm_source, utm_campaign, status
+  FROM ota_property_leads ORDER BY created_at DESC LIMIT 50;"
+```
+
+Mark one handled with `UPDATE ota_property_leads SET status = 'CONTACTED' WHERE id = '<id>';`. Share `/start?ref=<CODE>` for referrals and `/start?utm_source=youtube&utm_campaign=<name>` for Shorts, Instagram and ads; both are saved with the lead.
+
 ## Local development
 
 Requirements: Java 21, Node 22, and PostgreSQL 15+ (or Docker). Use the committed Gradle wrapper (`./gradlew`).
