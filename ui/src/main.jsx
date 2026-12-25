@@ -10,10 +10,13 @@ import PaymentReturn from './PaymentReturn.jsx';
 import GroupEnquiry from './GroupEnquiry.jsx';
 import FindBooking from './FindBooking.jsx';
 import BookingDetails from './BookingDetails.jsx';
+import Start from './Start.jsx';
 import { applyBrand, logoFor } from './brand.js';
 import './style.css';
 
-const readRoute = () => window.location.hash.replace(/^#/, '') || (window.location.pathname.startsWith('/stay/') ? window.location.pathname : '/');
+const startPath = /^\/(start|list-your-property)\/?$/;
+const readRoute = () => window.location.hash.replace(/^#/, '')
+  || (window.location.pathname.startsWith('/stay/') ? window.location.pathname : startPath.test(window.location.pathname) ? '/start' : '/');
 
 /** A booking link with the stay filled in (#/stay/{id}?in=…&out=…&adults=…&children=…&rooms=…), as the booking assistant sends. */
 function stayFromLink(route) {
@@ -142,6 +145,8 @@ function App() {
   const checkoutRoute = /\/checkout$/.test(route);
   const groupRoute = /\/group$/.test(route);
   const paidRoute = route.match(/^\/paid\/([0-9a-f-]{36})(\?|$)/i);
+  // The owners' sign-up page belongs to the public site only, never to a hotel's own storefront.
+  const startRoute = /^\/(start|list-your-property)(\?|$)/.test(route);
   const voucherRoute = route.match(/^\/voucher\/([0-9a-f-]{36})\/([0-9a-f-]{36})\/([A-Za-z0-9_-]{8,64})$/i);
   // The cart belongs to one hotel and one set of dates; changing either starts over.
   const cartItems = cart.hotelId === stayId && cart.checkIn === stay.checkIn && cart.checkOut === stay.checkOut ? cart.items : [];
@@ -160,6 +165,7 @@ function App() {
         </a>
         <nav>
           {!tenantStorefront && <a href="#/" className={route === '/' ? 'on' : ''}>Explore</a>}
+          {!tenantStorefront && configReady && <a href="/start" className={`nav-start ${startRoute ? 'on' : ''}`}>List your property</a>}
           <a href="#/trips" className={route === '/trips' ? 'on' : ''}>My trips</a>
           <a href="#/find" className={route === '/find' ? 'on' : ''}>Find booking</a>
           {Object.keys(currencies.rates || {}).length > 1 && (
@@ -181,6 +187,8 @@ function App() {
           <Voucher hotelId={voucherRoute[1]} reservationId={voucherRoute[2]} token={voucherRoute[3]} config={config} navigate={navigate} />
         ) : route.match(/^\/booking\/[0-9a-f-]{36}$/i) ? (
           <BookingDetails bookingId={route.split('/')[2]} config={config} navigate={navigate} />
+        ) : startRoute && !configReady ? <div className="page-msg"><div className="spinner" /></div> : startRoute && !tenantStorefront ? (
+          <Start />
         ) : route === '/find' ? (
           <FindBooking navigate={navigate} />
         ) : !configReady && routeStayKey && !stayId ? <div className="page-msg"><div className="spinner" />Loading booking engine…</div> : stayId && groupRoute ? (
@@ -201,6 +209,7 @@ function App() {
       <footer className="footer">
         <span className="brand"><img className="brand-logo small" src={logoFor(config)} alt="" />{config.brand || 'AviQR Stays'}</span>
         <span>Live rooms & rates from AviQR PMS · Book direct with the hotel</span>
+        {!tenantStorefront && configReady && <a className="footer-start" href="/start">List your property — free booking page</a>}
         {config.supportEmail && <a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>}
         <span>© {new Date().getFullYear()} {config.brand || 'AviQR'}</span>
       </footer>

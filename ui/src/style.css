@@ -603,3 +603,27 @@ nav b { background: var(--brand); color: #fff; border-radius: 999px; font-size: 
 .gallery-thumbs button { flex: 0 0 auto; width: 84px; height: 60px; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: none; opacity: .6; cursor: pointer; }
 .gallery-thumbs button.on { border-color: var(--accent); opacity: 1; }
 .gallery-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Owners' sign-up page (/start), public site only */
+.start-page { max-width: 760px; margin: 0 auto; padding: 32px 16px 0; }
+.start-hero { padding: 8px 0 24px; }
+.start-hero h1 { font: 500 clamp(34px, 6vw, 56px)/1.05 var(--serif); margin: 12px 0 14px; }
+.start-hero h1 em { color: var(--brand); }
+.start-hero p { color: var(--muted); font-size: 17px; line-height: 1.6; margin: 0 0 22px; max-width: 560px; }
+.start-hero .primary { display: inline-block; }
+.start-benefits ul, .start-steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.start-benefits ul { grid-template-columns: 1fr 1fr; margin-bottom: 32px; }
+.start-benefits li, .start-steps li { background: var(--paper); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; display: grid; gap: 4px; }
+.start-benefits span, .start-steps span { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.start-steps { margin-bottom: 32px; }
+.start-steps h2 { font: 500 28px/1.1 var(--serif); margin-bottom: 14px; }
+.start-steps ol { counter-reset: step; }
+.start-steps li { counter-increment: step; padding-left: 58px; position: relative; }
+.start-steps li::before { content: counter(step); position: absolute; left: 18px; top: 16px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #fff; font-weight: 800; font-size: 13px; }
+.start-form { scroll-margin-top: 84px; }
+.start-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.footer-start { color: var(--brand); font-weight: 700; }
+@media (max-width: 640px) {
+  .start-benefits ul { grid-template-columns: 1fr; }
+  .nav-start { display: none; }
+}
