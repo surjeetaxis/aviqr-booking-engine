@@ -28,11 +28,12 @@ public class PropertyLeadController {
     private static final Duration WINDOW=Duration.ofHours(1);
     private static final org.slf4j.Logger log=org.slf4j.LoggerFactory.getLogger(PropertyLeadController.class);
     private final OtaPropertyLeadRepository leads;
+    private final LeadAlertService alerts;
     private final Clock clock;
     private final Map<String,Deque<Instant>> recent=new ConcurrentHashMap<>();
 
-    @Autowired PropertyLeadController(OtaPropertyLeadRepository leads) { this(leads,Clock.systemUTC()); }
-    PropertyLeadController(OtaPropertyLeadRepository leads, Clock clock) { this.leads=leads; this.clock=clock; }
+    @Autowired PropertyLeadController(OtaPropertyLeadRepository leads, LeadAlertService alerts) { this(leads,alerts,Clock.systemUTC()); }
+    PropertyLeadController(OtaPropertyLeadRepository leads, LeadAlertService alerts, Clock clock) { this.leads=leads; this.alerts=alerts; this.clock=clock; }
 
     @PostMapping(value="/property-leads", consumes=MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Object> create(@Valid @RequestBody PropertyLeadRequest r, HttpServletRequest http) {
@@ -42,10 +43,11 @@ public class PropertyLeadController {
         if (digits.length()<10||digits.length()>15) return ResponseEntity.badRequest().body(Map.of("message","Enter a mobile or WhatsApp number with at least 10 digits"));
         if (!allow(clientIp(http))) return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of("message","Too many requests. Please try again in an hour or WhatsApp us."));
         String ua=http.getHeader("User-Agent");
-        leads.save(new OtaPropertyLead(r.propertyName().trim(),blankToNull(r.ownerName()),r.phone().trim(),blankToNull(r.email()),r.city().trim(),r.rooms(),
+        OtaPropertyLead saved=leads.save(new OtaPropertyLead(r.propertyName().trim(),blankToNull(r.ownerName()),r.phone().trim(),blankToNull(r.email()),r.city().trim(),r.rooms(),
             blankToNull(r.listingUrl()),blankToNull(r.source()),blankToNull(r.referralCode()),blankToNull(r.utmSource()),blankToNull(r.utmCampaign()),
             ua==null||ua.isBlank()?null:ua.substring(0,Math.min(300,ua.length()))));
         log.info("New property lead from {}",r.city().trim());
+        if (saved!=null) alerts.leadReceived(saved);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

@@ -34,5 +34,5 @@ public class OtaPropertyLead {
     public String getEmail(){return email;} public String getCity(){return city;} public Integer getRooms(){return rooms;}
     public String getListingUrl(){return listingUrl;} public String getSource(){return source;} public String getReferralCode(){return referralCode;}
     public String getUtmSource(){return utmSource;} public String getUtmCampaign(){return utmCampaign;} public String getUserAgent(){return userAgent;}
-    public String getStatus(){return status;}
+    public String getStatus(){return status;} public java.time.Instant getCreatedAt(){return createdAt;}
 }

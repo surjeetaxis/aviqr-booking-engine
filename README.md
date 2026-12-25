@@ -26,6 +26,15 @@ docker compose exec postgres psql -U aviqr_booking aviqr_booking_engine -c "
 
 Mark one handled with `UPDATE ota_property_leads SET status = 'CONTACTED' WHERE id = '<id>';`. Share `/start?ref=<CODE>` for referrals and `/start?utm_source=youtube&utm_campaign=<name>` for Shorts, Instagram and ads; both are saved with the lead.
 
+
+### Email alert for each lead
+
+Each saved lead triggers an email to `LEAD_ALERT_EMAIL` through MSG91's Send Email API, using the template
+`aviqr_property_lead_alert` (variables: property_name, owner_name, phone, email, city, rooms, listing_url, source, tracking,
+received_at). Set `LEAD_ALERT_EMAIL` and `MSG91_AUTH_KEY` in `.env`; leave either blank to turn alerts off. MSG91 sends only
+templates it has approved: until it approves this one, the API logs `Lead alert email not sent: ... not verified` and the
+lead is still saved. Sending runs off the request thread, so a failed alert never fails the owner's form.
+
 ## Local development
 
 Requirements: Java 21, Node 22, and PostgreSQL 15+ (or Docker). Use the committed Gradle wrapper (`./gradlew`).
