@@ -29,12 +29,15 @@ class PropertyLeadControllerTest {
          "referralCode":"SACPRI","utmSource":"youtube","utmCampaign":"shorts","website":""}""";
 
     private OtaPropertyLeadRepository repo;
+    private LeadAlertService alerts;
     private final AtomicReference<Instant> now = new AtomicReference<>(Instant.parse("2026-12-25T10:00:00Z"));
     private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
         repo = mock(OtaPropertyLeadRepository.class);
+        alerts = mock(LeadAlertService.class);
+        when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         Clock clock = new Clock() {
             public ZoneOffset getZone() { return ZoneOffset.UTC; }
             public Clock withZone(java.time.ZoneId zone) { return this; }
@@ -42,7 +45,7 @@ class PropertyLeadControllerTest {
         };
         LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
-        mvc = MockMvcBuilders.standaloneSetup(new PropertyLeadController(repo, clock)).setValidator(validator).build();
+        mvc = MockMvcBuilders.standaloneSetup(new PropertyLeadController(repo, alerts, clock)).setValidator(validator).build();
     }
 
     private org.springframework.test.web.servlet.ResultActions send(String body, String xff) throws Exception {
@@ -103,5 +106,25 @@ class PropertyLeadControllerTest {
         now.set(now.get().plus(Duration.ofMinutes(61)));
         send(VALID, "203.0.113.9").andExpect(status().isCreated());
         verify(repo, times(7)).save(any());
+    }
+
+    @Test
+    void alertsTheSalesInboxOnlyForSavedLeads() throws Exception {
+        send(VALID, "203.0.113.9").andExpect(status().isCreated());
+        verify(alerts, times(1)).leadReceived(any(OtaPropertyLead.class));
+        send("{\"propertyName\":\"\",\"phone\":\"1\",\"city\":\"\"}", "203.0.113.10").andExpect(status().isBadRequest());
+        verify(alerts, times(1)).leadReceived(any(OtaPropertyLead.class));
+    }
+
+    @Test
+    void alertEmailVariablesFillBlanksAndJoinTracking() {
+        var lead = new OtaPropertyLead("Misty Stay", null, "+91 98765 43210", null, "Madikeri", 6, null, "YOUTUBE", "SACPRI", "youtube", "shorts", "ua");
+        var v = LeadAlertService.variables(lead);
+        assertThat(v.get("property_name")).isEqualTo("Misty Stay");
+        assertThat(v.get("owner_name")).isEqualTo("-");
+        assertThat(v.get("rooms")).isEqualTo("6");
+        assertThat(v.get("tracking")).isEqualTo("ref=SACPRI, utm_source=youtube, utm_campaign=shorts");
+        assertThat(v.get("received_at")).endsWith("IST");
+        assertThat(v).containsOnlyKeys("property_name","owner_name","phone","email","city","rooms","listing_url","source","tracking","received_at");
     }
 }

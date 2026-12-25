@@ -31,6 +31,9 @@ services:
       BRAND_LOGO: ${BRAND_LOGO:-}
       BRAND_SUPPORT_EMAIL: ${BRAND_SUPPORT_EMAIL:-}
       PROPERTY_IDS: ${PROPERTY_IDS:-}
+      LEAD_ALERT_EMAIL: ${LEAD_ALERT_EMAIL:-}
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-}
+      LEAD_ALERT_TEMPLATE_ID: ${LEAD_ALERT_TEMPLATE_ID:-aviqr_property_lead_alert}
     expose: ["8080"]
     networks: [booking]
     depends_on:

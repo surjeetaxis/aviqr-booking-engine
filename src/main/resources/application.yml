@@ -38,3 +38,10 @@ aviqr:
     property-ids: ${PROPERTY_IDS:}
   # Display-only currency conversion from INR; bookings are charged in INR.
   exchange-rates-url: ${EXCHANGE_RATES_URL:https://open.er-api.com/v6/latest/INR}
+  # Email the sales inbox for each /start lead via MSG91 (template must be approved in MSG91). Off when either value is blank.
+  lead-alert:
+    email: ${LEAD_ALERT_EMAIL:}
+    msg91-auth-key: ${MSG91_AUTH_KEY:}
+    template-id: ${LEAD_ALERT_TEMPLATE_ID:aviqr_property_lead_alert}
+    from-email: ${LEAD_ALERT_FROM_EMAIL:noreply@aviqr.com}
+    domain: ${LEAD_ALERT_DOMAIN:aviqr.com}
